@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDb, eventInput, paintingInput } from "./helpers/test-db";
 
@@ -5,6 +6,7 @@ const h = vi.hoisted(() => ({
   db: undefined as unknown,
   cookie: undefined as string | undefined,
   saved: 0,
+  lastSaved: undefined as Buffer | undefined,
   deleted: [] as Array<string | null | undefined>,
 }));
 
@@ -18,8 +20,9 @@ vi.mock("@/db", () => ({
   },
 }));
 vi.mock("@/lib/storage", () => ({
-  saveImage: async () => {
+  saveImage: async (buffer: Buffer) => {
     h.saved++;
+    h.lastSaved = buffer;
     return { url: "/uploads/new.webp" };
   },
   deleteStoredFiles: async (urls: Array<string | null | undefined>) => {
@@ -64,6 +67,23 @@ describe("POST /api/upload validation", () => {
   it("rejects files larger than 4 MB", async () => {
     const res = await send(webp(MAX_UPLOAD_BYTES + 1));
     expect(res.status).toBe(413);
+    expect(h.saved).toBe(0);
+  });
+
+  it("converts a JPEG fallback upload (Safari/iOS) to WebP before storing", async () => {
+    const jpeg = await sharp({ create: { width: 8, height: 6, channels: 3, background: "#c5a059" } })
+      .jpeg()
+      .toBuffer();
+    const res = await send(jpeg);
+    expect(res.status).toBe(200);
+    expect(h.saved).toBe(1);
+    const meta = await sharp(h.lastSaved).metadata();
+    expect(meta).toMatchObject({ format: "webp", width: 8, height: 6 });
+  });
+
+  it("rejects a corrupt file that only carries a JPEG header", async () => {
+    const fake = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
+    expect((await send(fake)).status).toBe(415);
     expect(h.saved).toBe(0);
   });
 

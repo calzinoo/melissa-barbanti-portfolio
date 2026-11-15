@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import sharp from "sharp";
 import { isAdminRequest } from "@/lib/admin-guard";
 import { saveImage } from "@/lib/storage";
 
@@ -12,6 +13,11 @@ function isWebp(buf: Buffer): boolean {
     buf.toString("ascii", 0, 4) === "RIFF" &&
     buf.toString("ascii", 8, 12) === "WEBP"
   );
+}
+
+// JPEG files start with the SOI marker FF D8 FF
+function isJpeg(buf: Buffer): boolean {
+  return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
 }
 
 export async function POST(request: Request) {
@@ -32,9 +38,17 @@ export async function POST(request: Request) {
   if (file.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json({ error: "File troppo grande (max 4 MB)" }, { status: 413 });
   }
-  const buffer = Buffer.from(await file.arrayBuffer());
-  if (!isWebp(buffer)) {
-    return NextResponse.json({ error: "Sono accettate solo immagini WebP" }, { status: 415 });
+  let buffer: Buffer = Buffer.from(await file.arrayBuffer());
+  if (isJpeg(buffer)) {
+    // Fallback for browsers that cannot encode WebP client-side (Safari/iOS).
+    try {
+      buffer = await sharp(buffer).webp({ quality: 82 }).toBuffer();
+    } catch (e) {
+      console.error("[upload] JPEG to WebP conversion failed", e);
+      return NextResponse.json({ error: "Immagine non valida" }, { status: 415 });
+    }
+  } else if (!isWebp(buffer)) {
+    return NextResponse.json({ error: "Formato immagine non supportato" }, { status: 415 });
   }
   try {
     // The stored name is always server-generated; the client filename is never used.
