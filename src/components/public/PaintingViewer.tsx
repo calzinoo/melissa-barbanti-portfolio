@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ZoomIn } from "lucide-react";
 import Lightbox from "./Lightbox";
 
@@ -17,6 +17,22 @@ export default function PaintingViewer({
   const images = [mainImageUrl, ...detailImages];
   const [current, setCurrent] = useState(0);
   const [zoom, setZoom] = useState(false);
+  // Aspect ratio of the main artwork: once known, the stage keeps that size for
+  // every image, so switching to a detail never moves the content below.
+  const [ratio, setRatio] = useState<number | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  function readRatio(img: HTMLImageElement | null) {
+    if (img && img.naturalWidth && img.naturalHeight && img.getAttribute("src") === mainImageUrl) {
+      setRatio(img.naturalWidth / img.naturalHeight);
+    }
+  }
+
+  // The main image may finish loading before hydration, when onLoad never fires.
+  useEffect(() => {
+    if (imgRef.current?.complete) readRatio(imgRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div>
@@ -24,13 +40,21 @@ export default function PaintingViewer({
         type="button"
         onClick={() => setZoom(true)}
         aria-label="Ingrandisci immagine"
-        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-sm border border-border bg-surface"
+        style={ratio ? { aspectRatio: ratio } : undefined}
+        // svh: unlike vh it does not change while the mobile address bar shows/hides.
+        className="group relative block max-h-[70svh] w-full cursor-zoom-in overflow-hidden rounded-sm border border-border bg-surface lg:max-h-[calc(100svh-14rem)]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          ref={imgRef}
           src={images[current]}
           alt={current === 0 ? title : `${title} — dettaglio ${current}`}
-          className="mx-auto block h-auto max-h-[70vh] lg:max-h-[calc(100vh-14rem)] w-full object-contain"
+          onLoad={(e) => !ratio && readRatio(e.currentTarget)}
+          className={
+            ratio
+              ? "absolute inset-0 size-full object-contain"
+              : "mx-auto block h-auto max-h-[70svh] w-full object-contain lg:max-h-[calc(100svh-14rem)]"
+          }
         />
         <span className="absolute bottom-3 right-3 rounded-full bg-black/60 p-2 text-fg opacity-80 transition-opacity group-hover:opacity-100">
           <ZoomIn size={18} aria-hidden />
