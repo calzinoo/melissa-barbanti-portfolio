@@ -11,22 +11,22 @@ export default function EventCard({ event }: { event: Event }) {
       href={`/eventi/${slug}`}
       className="group flex flex-col overflow-hidden rounded-sm border border-border bg-surface transition-colors hover:border-accent/60 focus-visible:border-accent sm:flex-row"
     >
-      {/* Fixed-ratio frame on mobile; on wider screens it stretches to the text height. The cover is cropped to fill it. */}
-      <div className="relative aspect-[16/10] bg-bg sm:aspect-auto sm:min-h-56 sm:w-2/5 sm:shrink-0">
-        {coverImageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
+      {/* Covers are usually posters: always show them whole (no cropping), at their natural ratio. */}
+      {coverImageUrl ? (
+        <div className="flex items-center justify-center bg-bg sm:w-2/5 sm:shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={coverImageUrl}
             alt={title}
             loading="lazy"
-            className="absolute inset-0 size-full object-cover"
+            className="block h-auto max-h-[75svh] w-full object-contain sm:max-h-none"
           />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center font-serif text-4xl text-border">
-            MB
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="flex aspect-[16/10] items-center justify-center bg-bg font-serif text-4xl text-border sm:aspect-auto sm:min-h-56 sm:w-2/5 sm:shrink-0">
+          MB
+        </div>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 p-5 sm:p-6">
         <span className="inline-flex w-fit items-center gap-2 rounded-full border border-accent/50 px-3 py-1 text-xs text-accent">
