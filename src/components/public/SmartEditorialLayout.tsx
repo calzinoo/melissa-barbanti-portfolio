@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { buildEditorialLayout } from "@/lib/editorial";
 import ImageMasonry from "./ImageMasonry";
 
@@ -8,42 +9,38 @@ function Paragraph({ children }: { children: string }) {
 }
 
 /**
- * Editorial layout: the first two paragraphs alternate with the first two
- * images in a zig-zag, remaining paragraphs flow in a readable column, and
- * all other images land in a masonry grid with lightbox.
+ * Editorial layout: the first two images sit at the start of the first two
+ * paragraphs and the text wraps around them (floated right, then left, from
+ * tablet up; stacked full-width on phones). All paragraphs share one readable
+ * column; remaining images land in a masonry grid with lightbox.
  */
 export default function SmartEditorialLayout({ text, images, alt = "Immagine" }: Props) {
   const { rows, rest, gridImages } = buildEditorialLayout(text, images);
+  const hasText = rows.length > 0;
 
   return (
     <div className="space-y-16 md:space-y-24">
-      {rows.map((row, i) =>
-        row.image ? (
-          <div key={i} className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-            <div className={i % 2 === 1 ? "md:order-2" : undefined}>
+      {hasText && (
+        // flow-root contains the floats, so the grid below never overlaps them.
+        <div className="mx-auto flow-root max-w-4xl space-y-6">
+          {rows.map((row, i) => (
+            <Fragment key={i}>
+              {row.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={row.image}
+                  alt={`${alt} — foto ${i + 1}`}
+                  loading="lazy"
+                  className={`mb-6 block h-auto w-full rounded-sm border border-border md:clear-both md:mb-4 md:w-[42%] ${
+                    row.imageSide === "left" ? "md:float-left md:mr-10" : "md:float-right md:ml-10"
+                  }`}
+                />
+              )}
               <Paragraph>{row.text}</Paragraph>
-            </div>
-            <div className={i % 2 === 1 ? "md:order-1" : undefined}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={row.image}
-                alt={`${alt} — foto ${i + 1}`}
-                loading="lazy"
-                className="block h-auto w-full rounded-sm border border-border"
-              />
-            </div>
-          </div>
-        ) : (
-          <div key={i} className="mx-auto max-w-2xl">
-            <Paragraph>{row.text}</Paragraph>
-          </div>
-        ),
-      )}
-
-      {rest.length > 0 && (
-        <div className="mx-auto max-w-2xl space-y-6">
+            </Fragment>
+          ))}
           {rest.map((p, i) => (
-            <Paragraph key={i}>{p}</Paragraph>
+            <Paragraph key={`rest-${i}`}>{p}</Paragraph>
           ))}
         </div>
       )}
