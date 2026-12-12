@@ -3,8 +3,42 @@ export const MAX_DIMENSION = 1920;
 export const WEBP_QUALITY = 0.82;
 export const JPEG_FALLBACK_QUALITY = 0.92;
 
+const HEIC_EXT = /\.(heic|heif)$/i;
+
+/** HEIC/HEIF photos (iPhone): browsers on Windows often report an empty MIME type. */
+export function isHeicFile(file: Pick<File, "name" | "type">): boolean {
+  return /^image\/hei[cf]/i.test(file.type) || HEIC_EXT.test(file.name);
+}
+
+export function isImageFile(file: Pick<File, "name" | "type">): boolean {
+  return file.type.startsWith("image/") || isHeicFile(file);
+}
+
+/** Value for <input accept>: HEIC is listed by extension for browsers that do not map it to image/*. */
+export const IMAGE_ACCEPT = "image/*,.heic,.heif";
+
+async function decodeHeic(file: File): Promise<ImageBitmap> {
+  // Safari decodes HEIC natively; other browsers need libheif (WASM, ~3 MB),
+  // which is only downloaded the first time a HEIC photo is chosen.
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    const { heicTo } = await import("heic-to/next");
+    return heicTo({ blob: file, type: "bitmap" });
+  }
+}
+
+async function decodeImage(file: File): Promise<ImageBitmap> {
+  try {
+    if (isHeicFile(file)) return await decodeHeic(file);
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error(`Impossibile leggere «${file.name}»: formato non supportato o file danneggiato`);
+  }
+}
+
 export async function optimizeToWebp(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const bitmap = await decodeImage(file);
   const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);
   const height = Math.round(bitmap.height * scale);

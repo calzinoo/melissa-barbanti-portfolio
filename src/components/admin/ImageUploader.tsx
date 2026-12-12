@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ImagePlus, Loader2, Trash2 } from "lucide-react";
-import { uploadImage } from "@/lib/image-optimize";
+import { IMAGE_ACCEPT, isImageFile, uploadImage } from "@/lib/image-optimize";
 
 type Props = {
   /** Current image URLs (single mode uses at most one). */
@@ -25,8 +25,12 @@ export default function ImageUploader({ value, onChange, multiple = false, label
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   async function handleFiles(list: FileList | File[]) {
-    const files = Array.from(list).filter((f) => f.type.startsWith("image/"));
-    if (files.length === 0) return;
+    const all = Array.from(list);
+    const files = all.filter(isImageFile);
+    if (files.length === 0) {
+      if (all.length) setError("Formato non supportato: carica foto JPEG, PNG, WebP o HEIC.");
+      return;
+    }
     setError(null);
     const batch = multiple ? files : files.slice(0, 1);
     setBusy(batch.length);
@@ -156,7 +160,7 @@ export default function ImageUploader({ value, onChange, multiple = false, label
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept={IMAGE_ACCEPT}
         multiple={multiple}
         hidden
         onChange={(e) => {
