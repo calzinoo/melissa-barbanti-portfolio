@@ -14,6 +14,7 @@ async function Content() {
         profileImages: parseJsonArray<string>(p?.profileImagesJson),
         instagramUrl: p?.instagramUrl ?? "",
         email: p?.email ?? "",
+        vatNumber: p?.vatNumber ?? "",
       }}
     />
   );

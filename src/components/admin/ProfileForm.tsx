@@ -14,6 +14,7 @@ export type ProfileFormValues = {
   profileImages: string[];
   instagramUrl: string;
   email: string;
+  vatNumber: string;
 };
 
 export default function ProfileForm({ initial }: { initial: ProfileFormValues }) {
@@ -37,6 +38,7 @@ export default function ProfileForm({ initial }: { initial: ProfileFormValues })
           avatarUrl: v.avatarUrl || null,
           instagramUrl: v.instagramUrl || null,
           email: v.email || null,
+          vatNumber: v.vatNumber || null,
         });
         setErrors(res.ok ? {} : res.errors);
         setSaved(res.ok);
@@ -83,6 +85,14 @@ export default function ProfileForm({ initial }: { initial: ProfileFormValues })
           </Field>
           <Field label="Email di contatto" htmlFor="email" error={errors.email}>
             <input id="email" type="email" className={inputCls} value={v.email} onChange={(e) => set("email", e.target.value)} />
+          </Field>
+          <Field
+            label="Partita IVA"
+            htmlFor="vat"
+            error={errors.vatNumber}
+            hint="Mostrata nel footer di tutte le pagine. Lascia vuoto se non ne hai una."
+          >
+            <input id="vat" inputMode="numeric" placeholder="12345678901" className={inputCls} value={v.vatNumber} onChange={(e) => set("vatNumber", e.target.value)} />
           </Field>
         </div>
         <FormActions pending={pending}

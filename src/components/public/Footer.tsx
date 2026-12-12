@@ -10,7 +10,7 @@ async function CurrentYear() {
 }
 
 export default async function Footer() {
-  const { instagramUrl, email } = await getContacts();
+  const { instagramUrl, email, vatNumber } = await getContacts();
 
   return (
     <footer className="mt-24 border-t border-border">
@@ -18,6 +18,7 @@ export default async function Footer() {
         <div>
           <p className="font-serif text-xl text-fg">Melissa Barbanti</p>
           <p className="mt-1">© {await CurrentYear()} Melissa Barbanti. Tutti i diritti riservati.</p>
+          {vatNumber && <p className="mt-1">P. IVA {vatNumber}</p>}
         </div>
 
         <div className="flex items-center gap-5">
@@ -52,7 +53,7 @@ export default async function Footer() {
         </div>
 
         <Link href="/note-legali" className="underline-offset-4 transition-colors hover:text-accent hover:underline">
-          Note Legali, Termini d&apos;Uso e Licenze
+          Note Legali, Privacy e Cookie
         </Link>
       </div>
     </footer>

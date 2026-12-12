@@ -98,6 +98,8 @@ export const profileSettings = sqliteTable("profile_settings", {
   profileImagesJson: text("profile_images_json").notNull().default("[]"),
   instagramUrl: text("instagram_url"),
   email: text("email"),
+  /** Italian Partita IVA (11 digits), shown in the public footer */
+  vatNumber: text("vat_number"),
 });
 
 /** Single-row config (id = 1): public site look & feel */

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { getContacts } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Note Legali, Termini d'Uso e Licenze — Melissa Barbanti",
   description:
-    "Diritto d'autore, termini d'uso di immagini e poesie, divieto di text & data mining e informativa privacy.",
+    "Diritto d'autore, termini d'uso di immagini e poesie, divieto di text & data mining, informativa privacy e cookie policy.",
 };
 
 const sections = [
@@ -36,19 +37,45 @@ const sections = [
     id: "privacy",
     title: "Informativa Privacy",
     body: [
-      "Questo sito non richiede registrazione e non raccoglie dati personali dei visitatori a fini di profilazione. Non vengono utilizzati cookie di marketing o di tracciamento di terze parti.",
-      "Se scegli di scrivere via email o tramite i canali social indicati, i dati che comunichi (ad esempio nome e indirizzo email) saranno trattati dall'autrice, titolare del trattamento, esclusivamente per rispondere alla tua richiesta, ai sensi del Regolamento (UE) 2016/679 (GDPR). Puoi in ogni momento chiederne l'accesso, la rettifica o la cancellazione scrivendo all'indirizzo di contatto.",
+      "Titolare del trattamento è Melissa Barbanti, contattabile all'indirizzo email indicato in questa pagina e nella pagina Profilo & Contatti. Questa informativa è resa ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR).",
+      "Navigazione: il sito non richiede registrazione e non profila i visitatori. Il fornitore di hosting, che agisce come responsabile del trattamento, registra automaticamente dati tecnici di navigazione (indirizzo IP, data e ora, pagina richiesta, tipo di browser) necessari al funzionamento e alla sicurezza del sito. Questi dati sono trattati sulla base del legittimo interesse del titolare (art. 6, par. 1, lett. f GDPR) e conservati per il tempo strettamente necessario, salvo esigenze di accertamento di illeciti.",
+      "Contatti: se scegli di scrivere via email o tramite i canali social indicati, i dati che comunichi (ad esempio nome e indirizzo email) sono trattati esclusivamente per rispondere alla tua richiesta (art. 6, par. 1, lett. b GDPR) e conservati per il tempo necessario a gestirla. I dati non vengono ceduti a terzi né diffusi. Le interazioni su Instagram sono regolate dall'informativa privacy di Meta.",
+      "Font e risorse: i caratteri tipografici sono ospitati sullo stesso server del sito; durante la navigazione non vengono effettuate richieste a servizi esterni come Google Fonts, né vengono caricati strumenti di statistica, pubblicità o social plugin.",
+      "Diritti: puoi chiedere in qualsiasi momento l'accesso, la rettifica, la cancellazione, la limitazione o l'opposizione al trattamento dei tuoi dati (artt. 15-22 GDPR) scrivendo all'indirizzo di contatto. Hai inoltre il diritto di proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).",
+    ],
+  },
+  {
+    id: "cookie",
+    title: "Cookie Policy",
+    body: [
+      "Le pagine pubbliche di questo sito non installano cookie sul dispositivo del visitatore: non sono presenti cookie di profilazione, di statistica o di terze parti. Per questo motivo non viene mostrato alcun banner di consenso, in conformità alle Linee guida cookie del Garante Privacy (provvedimento del 10 giugno 2021).",
+      "L'unico cookie utilizzato è un cookie tecnico di sessione («admin_session»), impostato solo nell'area riservata all'amministratrice dopo l'accesso, necessario all'autenticazione e non soggetto a consenso. Ha una durata massima di 7 giorni e viene eliminato con la disconnessione (logout).",
     ],
   },
 ];
 
-export default function NoteLegaliPage() {
+export default async function NoteLegaliPage() {
+  const { email, vatNumber } = await getContacts();
+
   return (
     <article className="mx-auto max-w-3xl px-6 py-16 md:py-24">
       <p className="text-xs uppercase tracking-[0.25em] text-accent">Informazioni</p>
       <h1 className="mt-4 font-serif text-4xl leading-tight text-fg md:text-5xl">
         Note Legali, Termini d&apos;Uso e Licenze
       </h1>
+
+      <address className="mt-8 not-italic text-sm leading-relaxed text-muted">
+        <span className="text-fg">Melissa Barbanti</span>
+        {vatNumber && <> · P. IVA {vatNumber}</>}
+        {email && (
+          <>
+            {" · "}
+            <a href={`mailto:${email}`} className="transition-colors hover:text-accent">
+              {email}
+            </a>
+          </>
+        )}
+      </address>
 
       <nav aria-label="Indice" className="mt-10 border-y border-border py-5">
         <ul className="space-y-2 text-sm text-muted">

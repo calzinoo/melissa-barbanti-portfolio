@@ -32,12 +32,12 @@
 4. `home_settings` (Single-row config, `id = 1`):
    - `mode` (`'auto' | 'manual'`), `heroItemType` (`'painting' | 'event' | null`), `heroItemId` (integer, nullable), `manualSlotsJson` (JSON array of max 7 items: `[{ slot: number, type: 'painting' | 'event', id: number }]`).
 5. `profile_settings` (Single-row config, `id = 1`):
-   - `avatarUrl` (text), `bioDescription` (text), `profileImagesJson` (JSON array of strings), `instagramUrl` (text), `email` (text).
+   - `avatarUrl` (text), `bioDescription` (text), `profileImagesJson` (JSON array of strings), `instagramUrl` (text), `email` (text), `vatNumber` (text, nullable, Italian Partita IVA shown in the footer).
 
 ## 5. Core Business Logic & Routes
 - `/` (Home Page): Reads `home_settings`. In `'auto'` mode, fetches latest paintings and events ordered by `date`/`startDate` DESC. In `'manual'` mode, renders the exact 6–7 chosen items from `manualSlotsJson`.
 - `/opere` & `/opere/[slug]`: Masonry gallery with filters (year, availability, exhibited). Detail view shows main image + detail thumbnails + zoom lightbox on left; metadata, optional italic poem with gold left border, description, and clickable cards of linked `events` on right.
 - `/eventi` & `/eventi/[slug]`: Timeline list. Detail view renders header + **Smart Editorial Layout** (splits `description` on `\n\n`, alternates first 2 paragraphs with first 2 event photos in zig-zag, places all remaining photos in a responsive Bento/Masonry grid) + bottom section showing linked `paintings`.
 - `/profilo`: Artist portrait, bio with Smart Editorial Layout alternating `bioDescription` paragraphs and `profileImagesJson`, contact card (`@melissartbarbanti` + email), and brief copyright notice.
-- `/note-legali`: Dedicated standalone page for full Terms of Use, Licenses, No-AI scraping clause, and Privacy linked from the global footer.
+- `/note-legali`: Dedicated standalone page for full Terms of Use, Licenses, No-AI scraping clause, Privacy and Cookie Policy linked from the global footer.
 - `/admin/*`: Protected CMS with Sidebar ("Gestione Home Page", "I miei Dipinti", "Eventi e Mostre", "Profilo e Bio"), full CRUD, bidirectional linking between paintings and events, and On-Demand Revalidation (`revalidatePath`) on every save.

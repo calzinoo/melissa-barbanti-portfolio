@@ -27,6 +27,7 @@ export type ProfileInput = {
   profileImages: string[];
   instagramUrl: string | null;
   email: string | null;
+  vatNumber?: string | null;
 };
 
 async function existingIds(db: DbOrTx, type: ItemType, ids: number[]): Promise<Set<number>> {
@@ -91,6 +92,27 @@ export async function saveSiteTheme(db: DbOrTx, raw: Partial<SiteTheme>): Promis
   return { ok: true, data: null };
 }
 
+/** Strips spaces and an optional "IT" prefix; empty input becomes null. */
+export function normalizeVatNumber(raw: string | null | undefined): string | null {
+  const v = (raw ?? "").replace(/\s+/g, "").replace(/^IT/i, "");
+  return v || null;
+}
+
+/** Italian Partita IVA: 11 digits with a Luhn-style check digit. */
+export function isValidItalianVat(vat: string): boolean {
+  if (!/^\d{11}$/.test(vat)) return false;
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    let d = Number(vat[i]);
+    if (i % 2 === 1) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+  }
+  return (10 - (sum % 10)) % 10 === Number(vat[10]);
+}
+
 /** On success `data.orphanedUrls` lists images that were removed and can be deleted from storage. */
 export async function saveProfile(
   db: DbOrTx,
@@ -101,6 +123,8 @@ export async function saveProfile(
   const instagramUrl = raw.instagramUrl?.trim() || null;
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Email non valida";
   if (instagramUrl && !/^https?:\/\//.test(instagramUrl)) errors.instagramUrl = "URL non valido";
+  const vatNumber = normalizeVatNumber(raw.vatNumber);
+  if (vatNumber && !isValidItalianVat(vatNumber)) errors.vatNumber = "Partita IVA non valida (11 cifre)";
   if (Object.keys(errors).length) return { ok: false, errors };
 
   const values = {
@@ -109,6 +133,7 @@ export async function saveProfile(
     profileImagesJson: JSON.stringify((raw.profileImages ?? []).filter(Boolean)),
     instagramUrl,
     email,
+    vatNumber,
   };
   const [old] = await db.select().from(profileSettings).where(eq(profileSettings.id, 1));
   await db

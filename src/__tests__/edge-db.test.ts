@@ -136,7 +136,7 @@ describe("empty database and query failures", () => {
   it("every public query returns an empty fallback on an empty DB", async () => {
     expect(await queries.getHomeData()).toEqual({ mode: "auto", hero: null, paintings: [], events: [] });
     expect(await queries.getProfile()).toBeNull();
-    expect(await queries.getContacts()).toEqual({ instagramUrl: null, email: null });
+    expect(await queries.getContacts()).toEqual({ instagramUrl: null, email: null, vatNumber: null });
     expect(await queries.getGalleryData()).toEqual({ paintings: [], exhibitedIds: [] });
     expect(await queries.getAllEvents()).toEqual([]);
     expect(await queries.getPaintingBySlug("nope")).toBeNull();
@@ -149,7 +149,7 @@ describe("empty database and query failures", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await queries.getHomeData()).toEqual({ mode: "auto", hero: null, paintings: [], events: [] });
     expect(await queries.getProfile()).toBeNull();
-    expect(await queries.getContacts()).toEqual({ instagramUrl: null, email: null });
+    expect(await queries.getContacts()).toEqual({ instagramUrl: null, email: null, vatNumber: null });
     expect(await queries.getGalleryData()).toEqual({ paintings: [], exhibitedIds: [] });
     expect(await queries.getAllEvents()).toEqual([]);
     expect(await queries.getPaintingBySlug("x")).toBeNull();

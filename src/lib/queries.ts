@@ -55,7 +55,7 @@ export async function getSiteTheme(): Promise<SiteTheme> {
   );
 }
 
-export type Contacts = { instagramUrl: string | null; email: string | null };
+export type Contacts = { instagramUrl: string | null; email: string | null; vatNumber: string | null };
 
 export async function getContacts(): Promise<Contacts> {
   "use cache";
@@ -65,12 +65,20 @@ export async function getContacts(): Promise<Contacts> {
     "contacts",
     async () => {
       const [row] = await db
-        .select({ instagramUrl: profileSettings.instagramUrl, email: profileSettings.email })
+        .select({
+          instagramUrl: profileSettings.instagramUrl,
+          email: profileSettings.email,
+          vatNumber: profileSettings.vatNumber,
+        })
         .from(profileSettings)
         .where(eq(profileSettings.id, 1));
-      return { instagramUrl: row?.instagramUrl ?? null, email: row?.email ?? null };
+      return {
+        instagramUrl: row?.instagramUrl ?? null,
+        email: row?.email ?? null,
+        vatNumber: row?.vatNumber ?? null,
+      };
     },
-    { instagramUrl: null, email: null },
+    { instagramUrl: null, email: null, vatNumber: null },
   );
 }
 
