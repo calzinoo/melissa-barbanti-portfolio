@@ -7,6 +7,7 @@ import { createEventAction, updateEventAction, type ActionResult } from "@/app/a
 import type { PaintingOption } from "@/lib/admin-queries";
 import { Field, FormActions, cardCls, inputCls, textareaCls } from "./FormUi";
 import ImageUploader from "./ImageUploader";
+import { ONGOING_END, isOngoing } from "@/lib/format";
 import { useUploadTracker } from "./useUploadTracker";
 
 export type EventFormValues = {
@@ -64,7 +65,24 @@ export default function EventForm({ id, initial, paintings }: Props) {
           <input id="startDate" type="date" className={inputCls} value={v.startDate} onChange={(e) => set("startDate", e.target.value)} />
         </Field>
         <Field label="Data di fine (facoltativa)" htmlFor="endDate" error={errors.endDate}>
-          <input id="endDate" type="date" min={v.startDate || undefined} className={inputCls} value={v.endDate} onChange={(e) => set("endDate", e.target.value)} />
+          <input
+            id="endDate"
+            type="date"
+            min={v.startDate || undefined}
+            disabled={isOngoing(v.endDate)}
+            className={`${inputCls} disabled:opacity-50`}
+            value={isOngoing(v.endDate) ? "" : v.endDate}
+            onChange={(e) => set("endDate", e.target.value)}
+          />
+          <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 accent-[#C5A059]"
+              checked={isOngoing(v.endDate)}
+              onChange={(e) => set("endDate", e.target.checked ? ONGOING_END : "")}
+            />
+            In corso (senza data di fine)
+          </label>
         </Field>
         <div className="sm:col-span-2">
           <Field label="Sede e Città" htmlFor="location" hint="Es. Galleria Civica, Bologna">
@@ -80,7 +98,7 @@ export default function EventForm({ id, initial, paintings }: Props) {
           <Field label="Descrizione libera" htmlFor="description" error={errors.description}>
             <p className="mb-2 inline-flex items-start gap-2 rounded-md bg-accent/15 px-3 py-2 text-xs text-[#7a5f27]">
               <Info size={14} className="mt-0.5 shrink-0" />
-              Il testo diviso in paragrafi e le foto verranno impaginati automaticamente a zig-zag e Bento grid
+              Separa i paragrafi con una riga vuota: le prime due foto vengono avvolte dal testo dei primi due paragrafi, le altre finiscono in una griglia sotto.
             </p>
             <textarea id="description" rows={10} className={textareaCls} value={v.description} onChange={(e) => set("description", e.target.value)} />
           </Field>

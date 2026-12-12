@@ -26,7 +26,7 @@
 1. `paintings`:
    - `id` (PK), `title` (text, req), `slug` (text, unique), `mainImageUrl` (text, req), `detailImagesJson` (text/JSON array of strings), `description` (text, req), `poem` (text, nullable), `date` (text ISO `YYYY-MM-DD`, req), `dimensions` (text, e.g. "60x80 cm"), `technique` (text, e.g. "Olio su tela"), `availability` (text enum: `'available' | 'private_collection'`), `createdAt`.
 2. `events`:
-   - `id` (PK), `title` (text, req), `slug` (text, unique), `summary` (text, req, short preview), `description` (text, req), `startDate` (text ISO `YYYY-MM-DD`, req), `endDate` (text ISO, nullable), `location` (text, venue & city), `coverImageUrl` (text), `eventImagesJson` (text/JSON array of strings), `createdAt`.
+   - `id` (PK), `title` (text, req), `slug` (text, unique), `summary` (text, req, short preview), `description` (text, req), `startDate` (text ISO `YYYY-MM-DD`, req), `endDate` (text ISO, nullable, or `"ongoing"` for events with no planned end, shown as "in corso"), `location` (text, venue & city), `coverImageUrl` (text), `eventImagesJson` (text/JSON array of strings), `createdAt`.
 3. `paintings_to_events` (Many-to-Many Join Table):
    - `paintingId` (FK -> paintings.id, cascade), `eventId` (FK -> events.id, cascade), composite PK.
 4. `home_settings` (Single-row config, `id = 1`):

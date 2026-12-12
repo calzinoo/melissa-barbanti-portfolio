@@ -49,6 +49,7 @@ export const events = sqliteTable("events", {
   summary: text("summary").notNull(),
   description: text("description").notNull(),
   startDate: text("start_date").notNull(),
+  /** ISO date, null for a single-day event, or "ongoing" (see ONGOING_END) */
   endDate: text("end_date"),
   /** Venue & city */
   location: text("location"),

@@ -1,4 +1,5 @@
 import type { Availability } from "@/db/schema";
+import { isOngoing } from "./format";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; errors: Record<string, string> };
 
@@ -86,7 +87,7 @@ export function validateEvent(raw: Record<string, unknown>): Result<EventInput> 
   if (!summary) errors.summary = "Il sommario è obbligatorio";
   if (!description) errors.description = "La descrizione è obbligatoria";
   if (!isIsoDate(startDate)) errors.startDate = "Inserisci una data di inizio valida (AAAA-MM-GG)";
-  if (endDate !== null) {
+  if (endDate !== null && !isOngoing(endDate)) {
     if (!isIsoDate(endDate)) errors.endDate = "Inserisci una data di fine valida (AAAA-MM-GG)";
     else if (isIsoDate(startDate) && endDate < startDate) {
       errors.endDate = "La data di fine non può precedere quella di inizio";
